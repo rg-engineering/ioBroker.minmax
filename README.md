@@ -48,7 +48,7 @@ The legacy file does not identify which adapter instance owns its entries. If en
   Placeholder for the next version (at the beginning of the line):
   ### **WORK IN PROGRESS**
 -->
-### 2.1.0 (2026-12-22)
+### **WORK IN PROGRESS**
 * (copilot) Sanitize output names, reject collisions, and preserve linked output objects.
 * (copilot) Correct output roles and update existing objects; localize month names for system languages.
 * (copilot) Remove the unused admin tab registration and align author metadata.

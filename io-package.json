@@ -3,7 +3,7 @@
     "name": "minmax",
     "version": "2.1.0",
     "news": {
-      "2.1.0": {
+      "2.1.1": {
         "en": "Sanitize output names, reject collisions, and preserve linked output objects.\nCorrect output roles and update existing objects; localize month names for system languages.\nRemove the unused admin tab registration and align author metadata.\nRemove the unused timezone translation and clarify date/time output names.\ndependencies updated",
         "de": "Bereinigt Output-Namen, lehnt Kollisionen ab und bewahrt Link-Output-Objekte.\nKorrigiere Ausgaberollen und aktualisiere Objekte; Lokalisiere Monatsnamen.\nLöschen Sie den ungenutzten Admin-Tab und passen Sie die Autorendaten an.\nLöschen Sie die unbenutzte Zeitzone und klären Sie die Namen.\nAbhängigkeiten aktualisiert",
         "ru": "Дезинфицируйте имена выходных данных, предотвращайте коллизии и сохраняйте связанные выходные объекты.\nИсправьте выходные роли и обновите существующие объекты; локализуйте названия месяцев для системных языков.\nУдалите неиспользуемую регистрацию на вкладке администратора и выровняйте метаданные автора.\nУдалите неиспользуемый перевод часовых поясов и уточните имена выходных данных даты и времени.\nзависимости обновлены",
