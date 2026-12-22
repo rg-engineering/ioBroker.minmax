@@ -52,6 +52,7 @@ The legacy file does not identify which adapter instance owns its entries. If en
 * (copilot) Sanitize output names, reject collisions, and preserve linked output objects.
 * (copilot) Correct output roles and update existing objects; localize month names for system languages.
 * (copilot) Remove the unused admin tab registration and align author metadata.
+* (copilot) Remove the unused timezone translation and clarify date/time output names.
 * (René) dependencies updated
 
 ### 2.0.0 (2026-11-08)

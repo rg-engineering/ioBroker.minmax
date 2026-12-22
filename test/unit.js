@@ -425,6 +425,16 @@ tests.unit(path.join(__dirname, ".."), {
                 expect(adapter.objects.get("Temperature.TodayMin").common).to.include({ type: "number", role: "value" });
                 expect(adapter.objects.get("Temperature.TodayMin").native.location).to.equal("Temperature.TodayMin");
                 expect(adapter.objects.get("Temperature.TodayMinTime").common).to.include({ type: "string", role: "date" });
+                for (const [id, name] of [
+                    ["TodayMinTime", "todays minimum value time"],
+                    ["TodayMaxTime", "todays maximum value time"],
+                    ["MonthMinDate", "month minimum value date"],
+                    ["MonthMaxDate", "month maximum value date"],
+                    ["YearMinDate", "year minimum value date"],
+                    ["YearMaxDate", "year maximum value date"],
+                ]) {
+                    expect(adapter.objects.get(`Temperature.${id}`).common.name, id).to.equal(name);
+                }
                 expect(adapter.objects.get("Temperature.TodayDiff").common).to.include({ type: "number", role: "value" });
             });
 
@@ -457,7 +467,9 @@ tests.unit(path.join(__dirname, ".."), {
 
                 expect(adapter.objects.get("Temperature").common).not.to.have.property("role");
                 expect(adapter.objects.get("Temperature.TodayMin").common.role).to.equal("value");
+                expect(adapter.objects.get("Temperature.TodayMin").common.name).to.equal("todays minimum value");
                 expect(adapter.objects.get("Temperature.TodayMinTime").common.role).to.equal("date");
+                expect(adapter.objects.get("Temperature.TodayMinTime").common.name).to.equal("todays minimum value time");
             });
 
             it("rejects duplicate log names without interrupting the existing tracker", async () => {

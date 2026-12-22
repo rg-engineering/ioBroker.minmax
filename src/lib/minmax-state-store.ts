@@ -58,12 +58,12 @@ export default class MinmaxStateStore {
             ["YearMax", "year maximum value"],
         ] as const;
         const stringStates = [
-            ["TodayMinTime", "todays minimum value"],
-            ["TodayMaxTime", "todays maximum value"],
-            ["MonthMinDate", "month minimum value"],
-            ["MonthMaxDate", "month maximum value"],
-            ["YearMinDate", "year minimum value"],
-            ["YearMaxDate", "year maximum value"],
+            ["TodayMinTime", "todays minimum value time"],
+            ["TodayMaxTime", "todays maximum value time"],
+            ["MonthMinDate", "month minimum value date"],
+            ["MonthMaxDate", "month maximum value date"],
+            ["YearMinDate", "year minimum value date"],
+            ["YearMaxDate", "year maximum value date"],
         ] as const;
         for (const [field, name] of numericStates) {
             await this.ensureState(`${logName}.${field}`, name, "number");
@@ -182,7 +182,7 @@ export default class MinmaxStateStore {
             },
             native: { location: id },
         });
-        await this.adapter.extendObjectAsync(id, { common: { role } });
+        await this.adapter.extendObjectAsync(id, { common: { name, role } });
     }
 
     private async loadPeriod(
