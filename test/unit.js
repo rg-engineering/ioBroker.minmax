@@ -3,6 +3,7 @@ const os = require("os");
 const fs = require("fs/promises");
 const { expect } = require("chai");
 const { tests } = require("@iobroker/testing");
+const Base = require("../build/lib/base").default;
 const { isNumericValue, MinMaxCalculator } = require("../build/lib/minmax-calculator");
 const MinmaxController = require("../build/lib/minmax-controller").default;
 const LegacyConfigMigrator = require("../build/lib/legacy-config-migrator").default;
@@ -44,6 +45,13 @@ function createMockAdapter(namespace, sourceStates = {}) {
         },
         setObjectNotExistsAsync: async (id, object) => {
             if (!objects.has(id)) objects.set(id, object);
+        },
+        setObjectAsync: async (id, object) => objects.set(id, object),
+        extendObjectAsync: async (id, objectPart) => {
+            const current = objects.get(id);
+            if (current) {
+                objects.set(id, { ...current, common: { ...current.common, ...objectPart.common } });
+            }
         },
         getObjectAsync: async (id) => objects.get(id) || null,
         getStateAsync: async (id) => states.get(id) || null,
@@ -202,6 +210,20 @@ tests.unit(path.join(__dirname, ".."), {
 
             it("rejects invalid timestamps", () => {
                 expect(() => calculator.calculate(emptyStatistics, 1, new Date(Number.NaN), noResets, false)).to.throw(RangeError);
+            });
+        });
+
+        describe("Base utilities", () => {
+            it("formats month names using the supplied system language", () => {
+                const base = new Base({ log: { debug: () => undefined } }, 0, "test");
+                const date = new Date(2026, 4, 12, 9, 8, 6);
+
+                expect(base.timeConverter("en", date)).to.equal("12 May 2026 09:08:06");
+                expect(base.timeConverter("de", date)).to.equal("12 Mai 2026 09:08:06");
+                expect(base.timeConverter("fr", date)).to.equal("12 mai 2026 09:08:06");
+                for (const language of ["ru", "pt", "nl", "it", "es", "pl", "uk", "zh-cn"]) {
+                    expect(base.timeConverter(language, date), language).to.contain("2026");
+                }
             });
         });
 
@@ -398,12 +420,44 @@ tests.unit(path.join(__dirname, ".."), {
                 ]) {
                     expect(adapter.objects.has(`Temperature.${id}`), id).to.equal(true);
                 }
-                expect(adapter.objects.get("Temperature").common).to.include({ role: "value" });
+                expect(adapter.objects.get("Temperature").common).not.to.have.property("role");
                 expect(adapter.objects.get("Temperature").native.location).to.equal("Temperature");
                 expect(adapter.objects.get("Temperature.TodayMin").common).to.include({ type: "number", role: "value" });
                 expect(adapter.objects.get("Temperature.TodayMin").native.location).to.equal("Temperature.TodayMin");
-                expect(adapter.objects.get("Temperature.TodayMinTime").common).to.include({ type: "string", role: "value" });
+                expect(adapter.objects.get("Temperature.TodayMinTime").common).to.include({ type: "string", role: "date" });
                 expect(adapter.objects.get("Temperature.TodayDiff").common).to.include({ type: "number", role: "value" });
+            });
+
+            it("updates roles on existing output objects", async () => {
+                const namespace = "minmax.0";
+                const adapter = createMockAdapter(namespace, { "sensor.temperature": { val: 18, ack: true } });
+                adapter.objects.set("Temperature", {
+                    type: "channel",
+                    common: { name: "Temperature", role: "value" },
+                    native: { location: "Temperature" },
+                });
+                adapter.objects.set("Temperature.TodayMin", {
+                    type: "state",
+                    common: { name: "minimum", type: "number", role: "text" },
+                    native: { location: "Temperature.TodayMin" },
+                });
+                adapter.objects.set("Temperature.TodayMinTime", {
+                    type: "state",
+                    common: { name: "minimum time", type: "string", role: "value" },
+                    native: { location: "Temperature.TodayMinTime" },
+                });
+                const controller = new MinmaxController(adapter);
+                await controller.initialize({
+                    "sensor.temperature": sourceObject("sensor.temperature", namespace, {
+                        enabled: true,
+                        logName: "Temperature",
+                        calcDiff: false,
+                    }),
+                });
+
+                expect(adapter.objects.get("Temperature").common).not.to.have.property("role");
+                expect(adapter.objects.get("Temperature.TodayMin").common.role).to.equal("value");
+                expect(adapter.objects.get("Temperature.TodayMinTime").common.role).to.equal("date");
             });
 
             it("rejects duplicate log names without interrupting the existing tracker", async () => {

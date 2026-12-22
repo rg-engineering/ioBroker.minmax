@@ -39,12 +39,15 @@ export default class MinmaxStateStore {
     public async ensureObjects(logName: string, includeDifferences: boolean): Promise<void> {
         await this.adapter.setObjectNotExistsAsync(logName, {
             type: "channel",
-            common: {
-                name: "min and max",
-                role: "value",
-            },
+            common: { name: "min and max" },
             native: { location: logName },
         });
+        const channel = await this.adapter.getObjectAsync(logName);
+        if (channel?.type === "channel" && channel.common.role !== undefined) {
+            const common = { ...channel.common };
+            delete common.role;
+            await this.adapter.setObjectAsync(logName, { ...channel, common });
+        }
 
         const numericStates = [
             ["TodayMin", "todays minimum value"],
@@ -166,11 +169,12 @@ export default class MinmaxStateStore {
     }
 
     private async ensureState(id: string, name: string, type: "number" | "string"): Promise<void> {
+        const role = type === "string" ? "date" : "value";
         await this.adapter.setObjectNotExistsAsync(id, {
             type: "state",
             common: {
                 name,
-                role: "value",
+                role,
                 type,
                 unit: "",
                 read: true,
@@ -178,6 +182,7 @@ export default class MinmaxStateStore {
             },
             native: { location: id },
         });
+        await this.adapter.extendObjectAsync(id, { common: { role } });
     }
 
     private async loadPeriod(

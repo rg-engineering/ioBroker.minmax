@@ -108,18 +108,9 @@ export default class Base {
         } else {
             a = new Date();
         }
-        let months;
-
-        if (SystemLanguage === "de") {
-            months = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
-        } else if (SystemLanguage === "en") {
-            months = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
-        } else {
-            months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-        }
-
+        const locale = SystemLanguage ? SystemLanguage.replace(/_/g, "-") : "en";
         const year = a.getFullYear();
-        const month = months[a.getMonth()];
+        const month = new Intl.DateTimeFormat(locale, { month: "short" }).format(a);
         const date = a.getDate();
         const sdate = date < 10 ? " " + date.toString() : date.toString();
         const hour = a.getHours();

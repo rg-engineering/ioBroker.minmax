@@ -49,8 +49,9 @@ The legacy file does not identify which adapter instance owns its entries. If en
   ### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
-* (copilot) Sanitize output names and reject normalized-name or source-path collisions.
-* (copilot) Preserve statistics objects with custom links when removing or moving outputs.
+* (copilot) Sanitize output names, reject collisions, and preserve linked output objects.
+* (copilot) Correct output roles and update existing objects; localize month names for system languages.
+* (copilot) Remove the unused admin tab registration and align author metadata.
 * (René) dependencies updated
 
 ### 2.0.0 (2026-11-08)

@@ -30,12 +30,15 @@ class MinmaxStateStore {
     async ensureObjects(logName, includeDifferences) {
         await this.adapter.setObjectNotExistsAsync(logName, {
             type: "channel",
-            common: {
-                name: "min and max",
-                role: "value",
-            },
+            common: { name: "min and max" },
             native: { location: logName },
         });
+        const channel = await this.adapter.getObjectAsync(logName);
+        if (channel?.type === "channel" && channel.common.role !== undefined) {
+            const common = { ...channel.common };
+            delete common.role;
+            await this.adapter.setObjectAsync(logName, { ...channel, common });
+        }
         const numericStates = [
             ["TodayMin", "todays minimum value"],
             ["TodayMax", "todays maximum value"],
@@ -143,11 +146,12 @@ class MinmaxStateStore {
         return true;
     }
     async ensureState(id, name, type) {
+        const role = type === "string" ? "date" : "value";
         await this.adapter.setObjectNotExistsAsync(id, {
             type: "state",
             common: {
                 name,
-                role: "value",
+                role,
                 type,
                 unit: "",
                 read: true,
@@ -155,6 +159,7 @@ class MinmaxStateStore {
             },
             native: { location: id },
         });
+        await this.adapter.extendObjectAsync(id, { common: { role } });
     }
     async loadPeriod(logName, minName, maxName, minDateName, maxDateName) {
         const [minimumState, maximumState, minimumDateState, maximumDateState] = await Promise.all([

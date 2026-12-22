@@ -151,8 +151,7 @@
     ],
     "adminUI": {
       "config": "json",
-      "custom": "json",
-      "tab": "materialize"
+      "custom": "json"
     },
     "plugins": {
       "sentry": {
@@ -163,7 +162,7 @@
     "supportCustoms": true,
     "authors": [
       {
-        "name": "René",
+        "name": "René G.",
         "email": "info@rg-engineering.eu"
       }
     ],
