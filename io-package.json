@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "minmax",
-    "version": "2.1.0",
+    "version": "2.1.1",
     "news": {
       "2.1.1": {
         "en": "Sanitize output names, reject collisions, and preserve linked output objects.\nCorrect output roles and update existing objects; localize month names for system languages.\nRemove the unused admin tab registration and align author metadata.\nRemove the unused timezone translation and clarify date/time output names.\ndependencies updated",
