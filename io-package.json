@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "minmax",
-    "version": "2.0.0",
+    "version": "2.1.0",
     "news": {
+      "2.1.0": {
+        "en": "Sanitize output names, reject collisions, and preserve linked output objects.\nCorrect output roles and update existing objects; localize month names for system languages.\nRemove the unused admin tab registration and align author metadata.\nRemove the unused timezone translation and clarify date/time output names.\ndependencies updated",
+        "de": "Bereinigt Output-Namen, lehnt Kollisionen ab und bewahrt Link-Output-Objekte.\nKorrigiere Ausgaberollen und aktualisiere Objekte; Lokalisiere Monatsnamen.\nLöschen Sie den ungenutzten Admin-Tab und passen Sie die Autorendaten an.\nLöschen Sie die unbenutzte Zeitzone und klären Sie die Namen.\nAbhängigkeiten aktualisiert",
+        "ru": "Дезинфицируйте имена выходных данных, предотвращайте коллизии и сохраняйте связанные выходные объекты.\nИсправьте выходные роли и обновите существующие объекты; локализуйте названия месяцев для системных языков.\nУдалите неиспользуемую регистрацию на вкладке администратора и выровняйте метаданные автора.\nУдалите неиспользуемый перевод часовых поясов и уточните имена выходных данных даты и времени.\nзависимости обновлены",
+        "pt": "Limpe nomes de saída, rejeite colisões e preserve objetos vinculados.\nCorrija funções de saída e atualize objetos; localize nomes de meses em idiomas do sistema.\nRemova a aba admin não usada e alinhe os metadados do autor.\nRemova a tradução não usada e esclareça os nomes de saída de data/hora.\ndependências atualizadas",
+        "nl": "De uitvoernamen opschonen, botsingen weigeren en gekoppelde uitvoerobjecten behouden.\nCorrigeer de uitvoerrollen en werk bestaande objecten bij; lokaliseer de maandnamen voor de systeemtalen.\nDe ongebruikte registratie op het beheerderstabblad verwijderen en de metagegevens van de auteur op elkaar afstemmen.\nVerwijder de ongebruikte tijdzonevertaling en verduidelijk de uitvoernamen van datum/tijd.\nafhankelijkheden bijgewerkt",
+        "fr": "Nettoyez les noms des sorties, rejetez les collisions et préservez les objets liés.\nCorrigez les rôles de sortie et mettez à jour les objets existants ; localisez les mois dans la langue du système.\nSupprimez l'onglet admin inutilisé et alignez les métadonnées de l'auteur.\nSupprimez le fuseau horaire inutilisé et clarifiez les noms de sortie date/heure.\ndépendances mises à jour",
+        "it": "Pulisce i nomi degli output, rifiuta le collisioni e preserva i link.\nCorregge i ruoli e aggiorna gli oggetti esistenti; localizza i mesi per le lingue.\nRimuovi la scheda admin inutilizzata e allinea i metadati dell'autore.\nRimuova la traduzione inutilizzata e chiarisca i nomi di data/ora.\ndipendenze aggiornate",
+        "es": "Analice los nombres de salida, rechace las colisiones y conserve los objetos enlazados.\nCorrija las funciones de salida y actualice los objetos existentes; localice los meses del sistema\nElimine el registro de admin no utilizado y alinee los metadatos del autor.\nElimine la traducción de zona horaria no utilizada y aclare los nombres de salida\ndependencias actualizadas",
+        "pl": "Odkażanie nazw wyjściowych, odrzucanie kolizji i zachowanie połączonych obiektów wyjściowych.\nPopraw role wyjściowe i aktualizuj istniejące obiekty; lokalizuj nazwy miesięcy dla języków systemowych.\nUsuń nieużywaną rejestrację karty administratora i wyrównaj metadane autora.\nUsuń nieużywane tłumaczenie strefy czasowej i wyjaśnij nazwy wyjściowe daty/godziny.\naktualizacja zależności",
+        "uk": "Очистіть імена виводу, відхиляйте зіткнення та зберігайте зв'язані об'єкти виводу.\nВиправлення вихідних ролей та оновлення існуючих об'єктів; локалізація імен місяців для системних мов.\nВидаліть невикористану реєстрацію вкладки адміністратора та вирівняйте метадані автора.\nВидаліть невикористаний переклад часового поясу та уточніть назви вихідних дата/часу.\nзалежності оновлені",
+        "zh-cn": "清理输出名称、拒绝冲突并保留链接的输出对象。\n更正输出角色并更新现有对象；本地化系统语言的月份名称。\n删除未使用的管理员选项卡注册并调整作者元数据。\n删除未使用的时区转换并澄清日期/时间输出名称。\n依赖关系已更新"
+      },
       "2.0.0": {
         "en": "redesign based on typescript",
         "de": "Redesign auf Basis von Typoskript",
@@ -80,19 +93,6 @@
         "pl": "zmiany wymagane przez sprawdzacz adaptera\nzaktualizowane zależności",
         "uk": "зміни, які вимагаються перевіркою адаптера\nоновлені залежності",
         "zh-cn": "适配器检查器要求的更改\n更新依赖关系"
-      },
-      "1.2.11": {
-        "en": "update dependencies",
-        "de": "aktualisierung der abhängigkeiten",
-        "ru": "обновление зависимостей",
-        "pt": "dependências",
-        "nl": "afhankelijkheden bijwerken",
-        "fr": "mettre à jour les dépendances",
-        "it": "aggiornamento dipendenze",
-        "es": "dependencias de actualización",
-        "pl": "aktualizacji zależności",
-        "uk": "оновлення залежності",
-        "zh-cn": "更新依赖关系"
       }
     },
     "titleLang": {

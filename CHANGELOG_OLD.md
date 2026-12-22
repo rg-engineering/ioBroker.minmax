@@ -40,3 +40,39 @@
 
 ### 0.0.2 (2018-12-21)
 * (René) initial release
+## 1.2.13 (2025-10-04)
+* (René) new testing
+* (René) changes requested by adapter checker
+
+## 1.2.12 (2025-02-28)
+* (René) changes requested by adapter checker
+* (René) dependencies updated
+
+## 1.2.11 (2024-08-25)
+* (René) update dependencies
+
+## 1.2.10 (2024-05-28)
+* (René) change of dependencies
+* (René) new testing
+* (René) nodejs >= 18, js-controller >= 5
+
+## 1.2.9 (2024-01-12)
+* (René) update dependencies
+
+## 1.2.8 (2023-11-19)
+* (René) update dependencies
+
+## 1.2.7 (2023-04-07)
+* (René) update dependencies
+
+## 1.2.6 (2023-01-31)
+* (René) update dependencies
+
+## 1.2.5 (2022-08-18)
+* (René) update dependencies
+
+## 1.2.4 (2021-09-24)
+* (René) bug fix: create Datapoints for year / month date
+
+## 1.2.3 (2021-07-04)
+* (René) bug fix: remove warnings regarding datatype with js-controller 3.3

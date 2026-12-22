@@ -48,7 +48,7 @@ The legacy file does not identify which adapter instance owns its entries. If en
   Placeholder for the next version (at the beginning of the line):
   ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 2.1.0 (2026-12-22)
 * (copilot) Sanitize output names, reject collisions, and preserve linked output objects.
 * (copilot) Correct output roles and update existing objects; localize month names for system languages.
 * (copilot) Remove the unused admin tab registration and align author metadata.
@@ -66,45 +66,6 @@ The legacy file does not identify which adapter instance owns its entries. If en
 
 ### 1.2.14 (2025-10-21)
 * (René) changes requested by adapter checker
-
-### 1.2.13 (2025-10-04)
-* (René) new testing
-* (René) changes requested by adapter checker
-
-### 1.2.12 (2025-02-28)
-* (René) changes requested by adapter checker
-* (René) dependencies updated
-
-### 1.2.11 (2024-08-25)
-* (René) update dependencies
-
-### 1.2.10 (2024-05-28)
-* (René) change of dependencies
-* (René) new testing
-* (René) nodejs >= 18, js-controller >= 5
-
-### 1.2.9 (2024-01-12)
-* (René) update dependencies
-
-### 1.2.8 (2023-11-19)
-* (René) update dependencies
-
-### 1.2.7 (2023-04-07)
-* (René) update dependencies
-
-### 1.2.6 (2023-01-31)
-* (René) update dependencies
-
-### 1.2.5 (2022-08-18)
-* (René) update dependencies
-
-### 1.2.4 (2021-09-24)
-* (René) bug fix: create Datapoints for year / month date
-
-### 1.2.3 (2021-07-04)
-* (René) bug fix: remove warnings regarding datatype with js-controller 3.3
-
-
 
 [Older changelog](CHANGELOG_OLD.md)
 
