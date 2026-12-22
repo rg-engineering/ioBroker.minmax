@@ -6,6 +6,13 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const minmax_state_store_1 = __importDefault(require("./minmax-state-store"));
 const minmax_tracker_1 = __importDefault(require("./minmax-tracker"));
 const error_utils_1 = require("./error-utils");
+const invalidLogNameCharacters = /[^a-zA-Z0-9_-]/g;
+function normalizeLogName(logName) {
+    return logName.replace(invalidLogNameCharacters, "_");
+}
+function pathsOverlap(first, second) {
+    return first === second || first.startsWith(`${second}.`) || second.startsWith(`${first}.`);
+}
 function isRecord(value) {
     return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -70,10 +77,25 @@ class MinmaxController {
             this.removeTracker(id);
             return;
         }
-        const logName = config.logName.length > 0 ? config.logName : id;
-        const duplicate = [...this.trackers.values()].find((tracker) => tracker.sourceId !== id && tracker.logName === logName);
+        const requestedLogName = config.logName.length > 0 ? config.logName : id;
+        const logName = normalizeLogName(requestedLogName);
+        if (config.logName.length > 0 && logName !== config.logName) {
+            this.adapter.log.warn(`Configured logName "${config.logName}" for ${id} contains unsupported characters; using "${logName}". Only letters, digits, underscores, and hyphens are allowed.`);
+        }
+        const outputId = `${this.adapter.namespace}.${logName}`;
+        if (pathsOverlap(outputId, id)) {
+            this.adapter.log.error(`wrong configuration: ${id} cannot use logName "${logName}" because its output path overlaps the source state`);
+            return;
+        }
+        const duplicate = [...this.trackers.values()].find((tracker) => {
+            if (tracker.sourceId === id) {
+                return false;
+            }
+            const trackerOutputId = `${this.adapter.namespace}.${tracker.logName}`;
+            return tracker.logName === logName || pathsOverlap(outputId, tracker.sourceId) || pathsOverlap(trackerOutputId, id);
+        });
         if (duplicate) {
-            this.adapter.log.error(`wrong configuration: ${id} cannot use logName "${logName}" because it is already used by ${duplicate.sourceId}`);
+            this.adapter.log.error(`wrong configuration: ${id} cannot use logName "${logName}" because it collides with ${duplicate.sourceId}`);
             return;
         }
         const trackerConfig = {
@@ -89,6 +111,9 @@ class MinmaxController {
                 await currentTracker.onStateChange(current);
             }
             return;
+        }
+        if (requestedLogName !== logName) {
+            await this.stateStore.moveOutput(requestedLogName, logName, config.calcDiff);
         }
         const tracker = new minmax_tracker_1.default(this.adapter, this.stateStore, trackerConfig);
         await tracker.start();

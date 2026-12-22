@@ -16,6 +16,10 @@ const statisticFields = [
     "YearMaxDate",
 ];
 const differenceFields = ["TodayDiff", "MonthDiff", "YearDiff"];
+function hasCustomConfiguration(object) {
+    const custom = object?.common.custom;
+    return !!custom && Object.keys(custom).length > 0;
+}
 class MinmaxStateStore {
     adapter;
     timeZone;
@@ -85,7 +89,7 @@ class MinmaxStateStore {
     }
     async removeDifferences(logName) {
         for (const field of differenceFields) {
-            await this.adapter.delObjectAsync(`${logName}.${field}`);
+            await this.deleteObjectIfUnlinked(`${logName}.${field}`);
         }
     }
     async moveOutput(oldLogName, newLogName, includeDifferences) {
@@ -109,11 +113,34 @@ class MinmaxStateStore {
         await this.removeOutput(oldLogName);
     }
     async removeOutput(logName) {
-        const fields = [...statisticFields, ...differenceFields];
-        for (const field of fields) {
-            await this.adapter.delObjectAsync(`${logName}.${field}`);
+        const channel = await this.adapter.getObjectAsync(logName);
+        if (hasCustomConfiguration(channel)) {
+            this.adapter.log.warn(`Keeping output channel ${logName} because it has custom configuration`);
+            return;
         }
-        await this.adapter.delObjectAsync(logName);
+        const fields = [...statisticFields, ...differenceFields];
+        let hasLinkedStates = false;
+        for (const field of fields) {
+            const deleted = await this.deleteObjectIfUnlinked(`${logName}.${field}`);
+            hasLinkedStates ||= !deleted;
+        }
+        if (hasLinkedStates) {
+            this.adapter.log.warn(`Keeping output channel ${logName} because one or more output states have custom configuration`);
+            return;
+        }
+        await this.deleteObjectIfUnlinked(logName);
+    }
+    async deleteObjectIfUnlinked(id) {
+        const object = await this.adapter.getObjectAsync(id);
+        if (!object) {
+            return true;
+        }
+        if (hasCustomConfiguration(object)) {
+            this.adapter.log.warn(`Keeping object ${id} because it has custom configuration`);
+            return false;
+        }
+        await this.adapter.delObjectAsync(id);
+        return true;
     }
     async ensureState(id, name, type) {
         await this.adapter.setObjectNotExistsAsync(id, {

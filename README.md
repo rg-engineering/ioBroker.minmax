@@ -48,6 +48,11 @@ The legacy file does not identify which adapter instance owns its entries. If en
   Placeholder for the next version (at the beginning of the line):
   ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (copilot) Sanitize output names and reject normalized-name or source-path collisions.
+* (copilot) Preserve statistics objects with custom links when removing or moving outputs.
+* (René) dependencies updated
+
 ### 2.0.0 (2026-11-08)
 * (René) redesign based on typescript
 

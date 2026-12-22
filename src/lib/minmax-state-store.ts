@@ -25,6 +25,11 @@ const statisticFields = [
 
 const differenceFields = ["TodayDiff", "MonthDiff", "YearDiff"] as const;
 
+function hasCustomConfiguration(object: ioBroker.Object | null | undefined): boolean {
+    const custom = object?.common.custom;
+    return !!custom && Object.keys(custom).length > 0;
+}
+
 export default class MinmaxStateStore {
     public constructor(
         private readonly adapter: Minmax,
@@ -101,7 +106,7 @@ export default class MinmaxStateStore {
 
     public async removeDifferences(logName: string): Promise<void> {
         for (const field of differenceFields) {
-            await this.adapter.delObjectAsync(`${logName}.${field}`);
+            await this.deleteObjectIfUnlinked(`${logName}.${field}`);
         }
     }
 
@@ -128,11 +133,36 @@ export default class MinmaxStateStore {
     }
 
     public async removeOutput(logName: string): Promise<void> {
-        const fields: readonly string[] = [...statisticFields, ...differenceFields];
-        for (const field of fields) {
-            await this.adapter.delObjectAsync(`${logName}.${field}`);
+        const channel = await this.adapter.getObjectAsync(logName);
+        if (hasCustomConfiguration(channel)) {
+            this.adapter.log.warn(`Keeping output channel ${logName} because it has custom configuration`);
+            return;
         }
-        await this.adapter.delObjectAsync(logName);
+
+        const fields: readonly string[] = [...statisticFields, ...differenceFields];
+        let hasLinkedStates = false;
+        for (const field of fields) {
+            const deleted = await this.deleteObjectIfUnlinked(`${logName}.${field}`);
+            hasLinkedStates ||= !deleted;
+        }
+        if (hasLinkedStates) {
+            this.adapter.log.warn(`Keeping output channel ${logName} because one or more output states have custom configuration`);
+            return;
+        }
+        await this.deleteObjectIfUnlinked(logName);
+    }
+
+    private async deleteObjectIfUnlinked(id: string): Promise<boolean> {
+        const object = await this.adapter.getObjectAsync(id);
+        if (!object) {
+            return true;
+        }
+        if (hasCustomConfiguration(object)) {
+            this.adapter.log.warn(`Keeping object ${id} because it has custom configuration`);
+            return false;
+        }
+        await this.adapter.delObjectAsync(id);
+        return true;
     }
 
     private async ensureState(id: string, name: string, type: "number" | "string"): Promise<void> {

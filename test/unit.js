@@ -45,6 +45,7 @@ function createMockAdapter(namespace, sourceStates = {}) {
         setObjectNotExistsAsync: async (id, object) => {
             if (!objects.has(id)) objects.set(id, object);
         },
+        getObjectAsync: async (id) => objects.get(id) || null,
         getStateAsync: async (id) => states.get(id) || null,
         setStateAsync: async (id, state) => {
             const stored = { ...state, ts: state.ts || Date.now() };
@@ -423,6 +424,78 @@ tests.unit(path.join(__dirname, ".."), {
                 expect(adapter.errors[0]).to.contain("sensor.second");
             });
 
+            it("normalizes configured output names to safe object ID segments", async () => {
+                const namespace = "minmax.0";
+                const adapter = createMockAdapter(namespace, { "sensor.temperature": { val: 18, ack: true } });
+                const controller = new MinmaxController(adapter);
+                await controller.initialize({
+                    "sensor.temperature": sourceObject("sensor.temperature", namespace, {
+                        enabled: true,
+                        logName: "Living Room.Temp",
+                        calcDiff: false,
+                    }),
+                });
+
+                expect(adapter.objects.has("Living_Room_Temp")).to.equal(true);
+                expect(adapter.states.get("Living_Room_Temp.TodayMin").val).to.equal(18);
+                expect(adapter.warnings[0]).to.contain('using "Living_Room_Temp"');
+            });
+
+            it("moves existing output data to the normalized name on startup", async () => {
+                const namespace = "minmax.0";
+                const adapter = createMockAdapter(namespace, { "sensor.temperature": { val: 18, ack: true } });
+                const oldName = "Living Room.Temp";
+                adapter.objects.set(oldName, { type: "channel", common: { name: oldName }, native: {} });
+                adapter.objects.set(`${oldName}.TodayMin`, { type: "state", common: {}, native: {} });
+                adapter.objects.set(`${oldName}.TodayMax`, { type: "state", common: {}, native: {} });
+                adapter.states.set(`${oldName}.TodayMin`, { val: 5, ack: true, ts: Date.now() });
+                adapter.states.set(`${oldName}.TodayMax`, { val: 20, ack: true, ts: Date.now() });
+                const controller = new MinmaxController(adapter);
+                await controller.initialize({
+                    "sensor.temperature": sourceObject("sensor.temperature", namespace, {
+                        enabled: true,
+                        logName: oldName,
+                        calcDiff: false,
+                    }),
+                });
+
+                expect(adapter.states.get("Living_Room_Temp.TodayMin").val).to.equal(5);
+                expect(adapter.objects.has(oldName)).to.equal(false);
+                expect(adapter.objects.has(`${oldName}.TodayMin`)).to.equal(false);
+            });
+
+            it("rejects output names that collide after normalization", async () => {
+                const namespace = "minmax.0";
+                const adapter = createMockAdapter(namespace, {
+                    "sensor.first": { val: 5, ack: true },
+                    "sensor.second": { val: 8, ack: true },
+                });
+                const controller = new MinmaxController(adapter);
+                await controller.initialize({
+                    "sensor.first": sourceObject("sensor.first", namespace, { enabled: true, logName: "Shared.Name", calcDiff: false }),
+                    "sensor.second": sourceObject("sensor.second", namespace, { enabled: true, logName: "Shared Name", calcDiff: false }),
+                });
+
+                expect([...adapter.subscriptions]).to.deep.equal(["sensor.first"]);
+                expect(adapter.states.get("Shared_Name.TodayMin").val).to.equal(5);
+                expect(adapter.errors).to.have.length(1);
+                expect(adapter.errors[0]).to.contain("sensor.second");
+            });
+
+            it("rejects output paths that overlap their source state", async () => {
+                const namespace = "minmax.0";
+                const sourceId = "minmax.0.temperature";
+                const adapter = createMockAdapter(namespace, { [sourceId]: { val: 9, ack: true } });
+                const controller = new MinmaxController(adapter);
+                await controller.initialize({
+                    [sourceId]: sourceObject(sourceId, namespace, { enabled: true, logName: "temperature", calcDiff: false }),
+                });
+
+                expect(adapter.subscriptions.size).to.equal(0);
+                expect(adapter.objects.size).to.equal(0);
+                expect(adapter.errors[0]).to.contain("overlaps the source state");
+            });
+
             it("moves output values on rename and removes difference states when disabled", async () => {
                 const namespace = "minmax.0";
                 const adapter = createMockAdapter(namespace, { "sensor.temperature": { val: 14, ack: true } });
@@ -445,6 +518,46 @@ tests.unit(path.join(__dirname, ".."), {
                 expect(adapter.states.has("OldName.TodayMin")).to.equal(false);
                 expect(adapter.states.get("NewName.TodayMin").val).to.equal(14);
                 expect(adapter.objects.has("NewName.TodayDiff")).to.equal(false);
+            });
+
+            it("preserves difference states with custom links when differences are disabled", async () => {
+                const namespace = "minmax.0";
+                const adapter = createMockAdapter(namespace, { "sensor.temperature": { val: 14, ack: true } });
+                const controller = new MinmaxController(adapter);
+                const source = (calcDiff) => sourceObject("sensor.temperature", namespace, {
+                    enabled: true,
+                    logName: "Temperature",
+                    calcDiff,
+                });
+                await controller.initialize({ "sensor.temperature": source(true) });
+                adapter.objects.get("Temperature.TodayDiff").common.custom = { "history.0": {} };
+
+                await controller.handleObjectChange("sensor.temperature", source(false));
+
+                expect(adapter.objects.has("Temperature.TodayDiff")).to.equal(true);
+                expect(adapter.states.has("Temperature.TodayDiff")).to.equal(true);
+                expect(adapter.warnings.some(message => message.includes("Temperature.TodayDiff"))).to.equal(true);
+            });
+
+            it("preserves linked output states and their channel when moving output", async () => {
+                const namespace = "minmax.0";
+                const adapter = createMockAdapter(namespace, { "sensor.temperature": { val: 14, ack: true } });
+                const controller = new MinmaxController(adapter);
+                const source = (logName) => sourceObject("sensor.temperature", namespace, {
+                    enabled: true,
+                    logName,
+                    calcDiff: false,
+                });
+                await controller.initialize({ "sensor.temperature": source("OldName") });
+                adapter.objects.get("OldName.TodayMin").common.custom = { "history.0": {} };
+
+                await controller.handleObjectChange("sensor.temperature", source("NewName"));
+
+                expect(adapter.objects.has("OldName.TodayMin")).to.equal(true);
+                expect(adapter.states.has("OldName.TodayMin")).to.equal(true);
+                expect(adapter.objects.has("OldName")).to.equal(true);
+                expect(adapter.states.get("NewName.TodayMin").val).to.equal(14);
+                expect(adapter.warnings.some(message => message.includes("OldName.TodayMin"))).to.equal(true);
             });
 
             it("stops tracking on deactivation but retains existing output data", async () => {
